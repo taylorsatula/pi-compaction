@@ -1,6 +1,6 @@
 # @taylorsatula/pi-compaction
 
-Mira-style coding checkpoint compaction for [Pi](https://pi.dev). Replaces Pi's default compaction with structured engineering handoff summaries that preserve concrete facts, decisions, code references, and artifact state — and gates the `request_compaction` tool on a session handoff document with optional post-compaction auto-resume.
+Mira-style coding checkpoint compaction for [Pi](https://pi.dev). Replaces Pi's default compaction with structured engineering handoff summaries that preserve concrete facts, decisions, code references, and artifact state — and gates the `request_compaction` tool on a session handoff document, with post-compaction auto-resume on by default.
 
 ## What it does
 
@@ -27,17 +27,19 @@ The path travels into the compaction event as the first line of the compaction i
 
 ## Post-compaction auto-resume
 
-With the `--mirastyle-compaction-autocontinue` flag enabled, a compaction queued via `request_compaction` is followed by an injected user message so the agent self-orients and resumes instead of going idle:
+A compaction queued via `request_compaction` is followed by an injected user message so the agent self-orients and resumes instead of going idle:
 
 > The context window has just been compacted. Please read \<handoff path\> and other related orientation documentation, then resume your work.
 
 The message is sent after the compaction completes, starts a fresh agent run, and appears in the transcript as a user message. Auto-resume applies to compactions that carried a handoff reference; threshold and overflow compactions (which have none) are unaffected. If compaction fails or is cancelled, no message is injected.
 
-Flag invocation caveat: Pi's generic argument parser treats the token after an extension flag as that flag's value. Put the flag after the prompt or use the `=true` form:
+To leave the session idle after the checkpoint instead, pass `--mirastyle-compaction-no-autocontinue`. Pi sets any boolean extension flag it sees to `true`, so `--mirastyle-compaction-autocontinue=false` is not a way to disable it; the inverse flag is.
+
+Flag invocation caveat: Pi's generic argument parser treats the token after an extension flag as that flag's value. Put the flags after the prompt or use the `=true` form:
 
 ```bash
-pi --mirastyle-compaction-autocontinue=true -p "your prompt"
-pi -p "your prompt" --mirastyle-compaction-autocontinue
+pi -p "your prompt" --mirastyle-compaction-no-autocontinue
+pi --mirastyle-compaction-no-autocontinue=true -p "your prompt"
 ```
 
 Note for one-shot modes: `pi -p` (print mode) returns as soon as the run settles and does not wait for a compaction queued during `agent_end`, so a request_compaction call at the end of a print-mode session will not complete. Auto-resume applies to interactive sessions.
@@ -57,13 +59,14 @@ pi -e npm:@taylorsatula/pi-compaction
 
 ## Configuration
 
-Three CLI flags control the extension:
+Four CLI flags control the extension:
 
 | Flag | Description |
 |------|-------------|
 | `--mirastyle-compaction-provider` | Provider name for the summarizer, e.g. `anthropic` or `google`. Requires `--mirastyle-compaction-model`. |
 | `--mirastyle-compaction-model` | Model ID for the summarizer, e.g. `claude-sonnet-4-20250514`. Requires `--mirastyle-compaction-provider`. |
-| `--mirastyle-compaction-autocontinue` | Boolean. After a request_compaction compaction completes, inject a user message pointing at the handoff document so the agent self-orients and resumes. Default: off. |
+| `--mirastyle-compaction-autocontinue` | Boolean. After a request_compaction compaction completes, inject a user message pointing at the handoff document so the agent self-orients and resumes. Default: on. |
+| `--mirastyle-compaction-no-autocontinue` | Boolean. Suppress that message and leave the session idle after the checkpoint. Default: off. |
 
 If neither summarizer flag is set, or if the configured model is unavailable, the extension falls back to the currently active model. If no active model has auth, Pi's default compaction is used.
 

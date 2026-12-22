@@ -2,7 +2,7 @@ import { statSync } from "node:fs";
 import { Type } from "@earendil-works/pi-ai";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { formatHandoffLine } from "./handoff-reference.ts";
-import { AUTOCONTINUE_FLAG, EXTENSION_NAME } from "./identity.ts";
+import { AUTOCONTINUE_FLAG, EXTENSION_NAME, NO_AUTOCONTINUE_FLAG } from "./identity.ts";
 
 interface PendingCompactionRequest {
 	reason: string;
@@ -63,6 +63,13 @@ export function installTools(pi: ExtensionAPI): void {
 		description:
 			"After a request_compaction compaction completes, inject a user message pointing at the " +
 			"handoff document so the agent self-orients and resumes work.",
+		type: "boolean",
+		default: true,
+	});
+	pi.registerFlag(NO_AUTOCONTINUE_FLAG, {
+		description:
+			"Leave the session idle after a request_compaction compaction instead of resuming " +
+			"from the handoff document.",
 		type: "boolean",
 		default: false,
 	});
@@ -125,7 +132,8 @@ export function installTools(pi: ExtensionAPI): void {
 		if (!pendingRequest) return;
 		const req = pendingRequest;
 		pendingRequest = null;
-		const autocontinue = pi.getFlag(AUTOCONTINUE_FLAG) === true;
+		const autocontinue =
+			pi.getFlag(AUTOCONTINUE_FLAG) === true && pi.getFlag(NO_AUTOCONTINUE_FLAG) !== true;
 		ctx.compact({
 			customInstructions: composeCustomInstructions(req),
 			onComplete: () => {
