@@ -5,3 +5,7 @@ export const AUTOCONTINUE_FLAG = "mirastyle-compaction-autocontinue";
 // applyExtensionFlagValues), so `--flag=false` cannot reach the extension. Disabling
 // a default-on behavior therefore needs its own flag.
 export const NO_AUTOCONTINUE_FLAG = "mirastyle-compaction-no-autocontinue";
+export const HINT_THRESHOLD_FLAG = "mirastyle-compaction-hint-threshold";
+export const HINT_REPEAT_THRESHOLD_FLAG = "mirastyle-compaction-hint-repeat-threshold";
+export const NO_HINT_FLAG = "mirastyle-compaction-no-hint";
+export const HINT_MESSAGE_TYPE = "mirastyle-compaction-hint";

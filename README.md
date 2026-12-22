@@ -44,6 +44,15 @@ pi --mirastyle-compaction-no-autocontinue=true -p "your prompt"
 
 Note for one-shot modes: `pi -p` (print mode) returns as soon as the run settles and does not wait for a compaction queued during `agent_end`, so a request_compaction call at the end of a print-mode session will not complete. Auto-resume applies to interactive sessions.
 
+## Context-full checkpoint hints
+
+When auto-resume is enabled, the extension watches context utilization and nudges the model to checkpoint before the window fills:
+
+- **At 70%** (configurable): a one-time, persisted custom message is queued via `steer` delivery at the next turn boundary. It stays in the session and tells the model to write memories, update notes, write a handoff, and call `request_compaction` at a good checkpoint moment. It re-arms after each compaction.
+- **At 85%** (configurable): an ephemeral urgent notice is appended to every LLM request. It tells the model the limit is being reached and to finish up NOW, even if that means an unfinished task across the compaction boundary, handled by writing a detailed handoff of what is happening in that moment so resumption mid-task is successful. It is never persisted, so it cannot accumulate in the session or leak into the compaction summary.
+
+Both hints fire only when auto-resume is enabled; `--mirastyle-compaction-no-autocontinue` suppresses them. `--mirastyle-compaction-no-hint` disables the hints independently of auto-resume. Thresholds are string-encoded numbers; invalid values fall back to the defaults.
+
 ## Installation
 
 ```bash
@@ -59,7 +68,7 @@ pi -e npm:@taylorsatula/pi-compaction
 
 ## Configuration
 
-Four CLI flags control the extension:
+Seven CLI flags control the extension:
 
 | Flag | Description |
 |------|-------------|
@@ -67,6 +76,9 @@ Four CLI flags control the extension:
 | `--mirastyle-compaction-model` | Model ID for the summarizer, e.g. `claude-sonnet-4-20250514`. Requires `--mirastyle-compaction-provider`. |
 | `--mirastyle-compaction-autocontinue` | Boolean. After a request_compaction compaction completes, inject a user message pointing at the handoff document so the agent self-orients and resumes. Default: on. |
 | `--mirastyle-compaction-no-autocontinue` | Boolean. Suppress that message and leave the session idle after the checkpoint. Default: off. |
+| `--mirastyle-compaction-hint-threshold` | String-encoded percent. At this utilization, queue the one-time persisted checkpoint hint. Default: `70`. |
+| `--mirastyle-compaction-hint-repeat-threshold` | String-encoded percent. At or above this utilization, append the ephemeral urgent hint to every LLM request. Default: `85`. |
+| `--mirastyle-compaction-no-hint` | Boolean. Disable both checkpoint hints. Default: off. |
 
 If neither summarizer flag is set, or if the configured model is unavailable, the extension falls back to the currently active model. If no active model has auth, Pi's default compaction is used.
 

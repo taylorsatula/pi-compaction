@@ -33,6 +33,7 @@ import {
 	resolveModelAuth,
 	type NotificationType,
 } from "./compaction/summarizer-model.ts";
+import { installContextHint } from "./compaction/context-hint.ts";
 import { installTools } from "./compaction/tools.ts";
 
 interface PreparedPromptContext {
@@ -121,6 +122,7 @@ async function preparePromptContext(input: {
 export default function (pi: ExtensionAPI) {
 	registerSummarizerFlags(pi);
 	installTools(pi);
+	installContextHint(pi);
 
 	pi.on("session_before_compact", async (event, ctx) => {
 		// Bail early if another extension owns this compaction (e.g., plan-mode clean workspace)

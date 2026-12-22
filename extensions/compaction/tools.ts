@@ -51,6 +51,10 @@ function composeCustomInstructions(req: PendingCompactionRequest): string {
 	return `${formatHandoffLine(req.handoffUrl)}\n${tail}`;
 }
 
+export function autocontinueEnabled(pi: ExtensionAPI): boolean {
+	return pi.getFlag(AUTOCONTINUE_FLAG) === true && pi.getFlag(NO_AUTOCONTINUE_FLAG) !== true;
+}
+
 export function buildOrientationMessage(handoffUrl: string): string {
 	return (
 		"The context window has just been compacted. " +
@@ -132,8 +136,7 @@ export function installTools(pi: ExtensionAPI): void {
 		if (!pendingRequest) return;
 		const req = pendingRequest;
 		pendingRequest = null;
-		const autocontinue =
-			pi.getFlag(AUTOCONTINUE_FLAG) === true && pi.getFlag(NO_AUTOCONTINUE_FLAG) !== true;
+		const autocontinue = autocontinueEnabled(pi);
 		ctx.compact({
 			customInstructions: composeCustomInstructions(req),
 			onComplete: () => {
