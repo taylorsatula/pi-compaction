@@ -85,17 +85,12 @@ export function installTools(pi: ExtensionAPI): void {
 		label: "Request compaction",
 		description:
 			"Request a compaction checkpoint after a completed unit of work, before pivoting to an unrelated task, " +
-			"or when context feels heavy. Requires handoff_url: the path of a session handoff document created " +
-			"beforehand with the session-handoff skill; the checkpoint references it and the post-compaction " +
-			"continuation reads it. Compaction runs after the current turn finishes so the checkpoint captures " +
-			"a clean boundary.",
+			"or when context feels heavy or stale distant history is hurting decisions. Do not call mid-edit or " +
+			"mid-tool-sequence; finish the current stride first so the checkpoint has a clean boundary. Requires " +
+			"handoff_url: the path of a session handoff document created beforehand with the session-handoff skill; " +
+			"the checkpoint references it and the post-compaction continuation reads it. Compaction runs after the " +
+			"current turn finishes so the checkpoint captures a clean boundary.",
 		promptSnippet: "Request a compaction checkpoint when a milestone is done or context is high",
-		promptGuidelines: [
-			"Call request_compaction when a logical milestone is complete (feature shipped, tests green, bug fixed) and before pivoting to an unrelated task.",
-			"Call request_compaction when context feels heavy or you sense stale distant history is hurting decisions.",
-			"Do not call request_compaction mid-edit or mid-tool-sequence; finish the current stride first so the checkpoint has a clean boundary.",
-			"Create the session handoff document first (session-handoff skill) and pass its path as handoff_url.",
-		],
 		parameters: Type.Object({
 			reason: Type.String({ description: "Why compaction is appropriate now" }),
 			handoff_url: Type.Optional(
