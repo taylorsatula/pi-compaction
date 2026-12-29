@@ -29,7 +29,7 @@ The path travels into the compaction event as the first line of the compaction i
 
 A compaction queued via `request_compaction` is followed by an injected user message so the agent self-orients and resumes instead of going idle:
 
-> The context window has just been compacted. Please read \<handoff path\> and other related orientation documentation, then resume your work.
+> The context window has just been compacted. Please read \<handoff path\> and other related orientation documentation, then resume your work. Skill files that were loaded before compaction have been unloaded by the harness; reload any skill you still need.
 
 The message is sent after the compaction completes, starts a fresh agent run, and appears in the transcript as a user message. Auto-resume applies to compactions that carried a handoff reference; threshold and overflow compactions (which have none) are unaffected. If compaction fails or is cancelled, no message is injected.
 

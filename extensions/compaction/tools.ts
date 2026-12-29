@@ -58,7 +58,9 @@ export function autocontinueEnabled(pi: ExtensionAPI): boolean {
 export function buildOrientationMessage(handoffUrl: string): string {
 	return (
 		"The context window has just been compacted. " +
-		`Please read ${handoffUrl} and other related orientation documentation, then resume your work.`
+		`Please read ${handoffUrl} and other related orientation documentation, then resume your work. ` +
+		"Skill files that were loaded before compaction have been unloaded by the harness; " +
+		"reload any skill you still need."
 	);
 }
 

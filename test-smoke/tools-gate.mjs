@@ -69,7 +69,7 @@ assert.equal(r.isError, undefined);
 const orientation = buildOrientationMessage(handoffPath);
 assert.equal(
 	orientation,
-	`The context window has just been compacted. Please read ${handoffPath} and other related orientation documentation, then resume your work.`,
+	`The context window has just been compacted. Please read ${handoffPath} and other related orientation documentation, then resume your work. Skill files that were loaded before compaction have been unloaded by the harness; reload any skill you still need.`,
 );
 
 // 8. handoff-reference format/parse round trip
